@@ -2,10 +2,8 @@ import pandas as pd
 import geopandas as gpd
 from shapely.geometry import Point
 
-
-def load_data(listing_path, geojson_path, reviews_path, verbose=True):
+def load_listings_with_geo(listing_path, geojson_path, verbose=True):
     listings = pd.read_csv(listing_path)
-    reviews = pd.read_csv(reviews_path)
     if verbose:
         print(f"Loaded {listings.shape[0]} listings with {listings.shape[1]} columns.")
 
@@ -24,8 +22,12 @@ def load_data(listing_path, geojson_path, reviews_path, verbose=True):
             if verbose:
                 print("Neighbourhoods spatially joined.")
         except Exception as e:
-            print(f"[load_data] GeoJSON load failed: {e}")
+            print(f"[load_listings_with_geo] GeoJSON load failed: {e}")
 
+    return listings
 
-    return listings, reviews
-
+def load_reviews(reviews_path, verbose=True):
+    reviews = pd.read_csv(reviews_path)
+    if verbose:
+        print(f"Loaded {reviews.shape[0]} reviews with {reviews.shape[1]} columns.")
+    return reviews

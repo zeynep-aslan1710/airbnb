@@ -1,21 +1,21 @@
 from eda import *
-from data_loader import *
+from data_loader import load_listings_with_geo
 import os
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))  # project root
 
 listings_path = os.path.join(BASE_DIR, "data", "raw", "listings.csv")
 geojson_path = os.path.join(BASE_DIR, "data", "raw", "neighbourhoods.geojson")
-reviews_path = os.path.join(BASE_DIR, "data", "raw", "reviews.csv")
+
 
 def main():
     print("Starting Airbnb data preprocessing pipeline...")
 
 
     # 1. Load data
-    listings, reviews = load_data(
+    listings = load_listings_with_geo(
         listing_path=listings_path,
         geojson_path=geojson_path,
-        reviews_path=reviews_path
+
     )
 
     # 2. Basic stats
@@ -38,10 +38,10 @@ def main():
     os.makedirs(processed_dir, exist_ok=True)
 
     listings.to_csv(os.path.join(processed_dir, "listings_processed.csv"), index=False)
-    reviews.to_csv(os.path.join(processed_dir, "reviews_raw.csv"), index=False)
+
 
     print("Listings data saved to 'data/processed/listings_processed.csv'")
-    print("Processed reviews data saved to 'data/processed/reviews_raw.csv'")
+
 
     print(f"\n Final dataset shape: {listings.shape[0]} rows x {listings.shape[1]} columns")
     print("Preprocessing pipeline finished successfully!")
