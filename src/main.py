@@ -26,12 +26,12 @@ def main():
     basic_listing_stats(listings)
     listings = clean_dataset(listings)
     listings = convert_tf_columns(listings)
-    listings = clean_percentage_and_currency_columns(listings)
     listings = generate_time_features(listings)
     listings = encode_host_response_time(listings)
     listings = group_amenities(listings)
     listings = group_property_type(listings)
     listings = group_room_type(listings)
+    listings = clean_percentage_and_currency_columns(listings)
     listings = drop_processed_columns(listings)
     listings = listings[(listings['price'] > 0) & (listings['price'] <= 10000)]
 
