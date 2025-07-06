@@ -22,6 +22,8 @@ def main():
     basic_listing_stats(listings)
 
     # 3. Clean and preprocess data
+    show_head(listings)
+    basic_listing_stats(listings)
     listings = clean_dataset(listings)
     listings = convert_tf_columns(listings)
     listings = clean_percentage_and_currency_columns(listings)

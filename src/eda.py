@@ -1,12 +1,13 @@
 import pandas as pd
+import ast
 
 def show_head(df, n=5):
     pd.set_option('display.max_columns', len(df.columns))
     pd.set_option('display.max_rows', 100)
     print(df.head(n))
 
-def basic_listing_stats(listings):
-    print(f"The dataset contains {len(listings)} Airbnb listings")
+def basic_listing_stats(df):
+    print(f"The dataset contains {len(df)} Airbnb listings")
 
 
 def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True):
@@ -23,7 +24,7 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
             'host_neighbourhood', 'host_verifications', 'street', 'zipcode', 'neighbourhood_group', 'neighbourhood'
             'minimum_minimum_nights', 'maximum_minimum_nights', 'minimum_maximum_nights','maximum_maximum_nights','minimum_nights_avg_ntm',
             'maximum_nights_avg_ntm', 'has_availability','number_of_reviews_ly',
-            'availability_eoy'
+            'availability_eoy',
             'estimated_revenue_l365d'  # target leakage
 
         ]
@@ -103,18 +104,35 @@ def generate_time_features(df, reference_date='2025-03-15', verbose=True):
     return df
 
 
+import ast
+
+import ast
+import pandas as pd
+
 def group_amenities(df, amenities_col='amenities', verbose=True):
     df = df.copy()
 
-    # clean up
-    df[amenities_col] = df[amenities_col].astype(str).str.replace(r'[\[\]{}\'"]', '', regex=True)
+    # Ad?m 1: G?venli d?n???m ? ast.literal_eval ile, ama try/except ile
+    def safe_parse_amenities(x):
+        if isinstance(x, list):
+            return x
+        if isinstance(x, str):
+            try:
+                parsed = ast.literal_eval(x)
+                return parsed if isinstance(parsed, list) else []
+            except Exception:
+                return []
+        return []
 
+    df[amenities_col] = df[amenities_col].apply(safe_parse_amenities)
+
+    # Ad?m 2: Grup tan?mlar?
     groups = {
         'basics': ['Kitchen', 'Essentials', 'Hot water', 'Heating', 'Air conditioning', 'Shampoo', 'Hangers',
                    'Hair dryer', 'Iron'],
         'technology': ['Wifi', 'TV', 'Ethernet connection', 'Sound system', 'Laptop-friendly workspace'],
         'parking': ['Free parking on premises', 'Free street parking', 'Paid parking off premises'],
-        'pet_family': ['Pets allowed', 'Crib', 'High chair', 'Children books and toys'],
+        'pet_family': ['Pets allowed', 'Crib', 'High chair', 'Children?s books and toys'],
         'cleaning': ['Washer', 'Dryer', 'Cleaning products', 'Dishwasher', 'Bathtub'],
         'luxury_outdoor': ['Pool', 'Gym', 'Balcony', 'Backyard', 'Private backyard', 'BBQ grill', 'Hot tub',
                            'Indoor fireplace'],
@@ -123,13 +141,16 @@ def group_amenities(df, amenities_col='amenities', verbose=True):
                  'Ski-in/Ski-out', 'Beach access']
     }
 
+    # Ad?m 3: Her grup i?in binary s?tun ekle
     for group_name, keywords in groups.items():
         col_name = f"amenity_{group_name}"
-        df[col_name] = df[amenities_col].apply(lambda x: int(any(item in x for item in keywords)))
+        df[col_name] = df[amenities_col].apply(lambda x: int(any(k in x for k in keywords)))
         if verbose:
-            print(f"Created amenity group column: {col_name}")
+            print(f"? Created column: {col_name}")
 
     return df
+
+
 
 def group_property_type(df, col='property_type', verbose=True):
     df = df.copy()
