@@ -19,8 +19,13 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
             'picture_url', 'host_picture_url', 'listing_url', 'host_url',
             'calendar_updated', 'calendar_last_scraped', 'scrape_id',
             'license', 'smart_location', 'country', 'country_code', 'market',
-            'experiences_offered', 'host_thumbnail_url', 'host_location',
+            'experiences_offered', 'host_thumbnail_url', 'host_location', 'bathrooms_text',
             'host_neighbourhood', 'host_verifications', 'street', 'zipcode', 'neighbourhood_group', 'neighbourhood'
+            'minimum_minimum_nights', 'maximum_minimum_nights', 'minimum_maximum_nights','maximum_maximum_nights','minimum_nights_avg_ntm',
+            'maximum_nights_avg_ntm', 'has_availability','number_of_reviews_ly',
+            'availability_eoy'
+            'estimated_revenue_l365d'  # target leakage
+
         ]
         existing_irrelevant = [col for col in irrelevant_cols if col in df.columns]
         df.drop(columns=existing_irrelevant, inplace=True)

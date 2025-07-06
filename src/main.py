@@ -31,6 +31,7 @@ def main():
     listings = group_property_type(listings)
     listings = group_room_type(listings)
     listings = drop_processed_columns(listings)
+    listings = listings[(listings['price'] > 0) & (listings['price'] <= 10000)]
 
     # 4. Save the final processed data
     processed_dir = os.path.join(BASE_DIR, "data", "processed")
@@ -42,6 +43,8 @@ def main():
     print("Listings data saved to 'data/processed/listings_processed.csv'")
     print("Processed reviews data saved to 'data/processed/reviews_raw.csv'")
 
+    print(f"\n Final dataset shape: {listings.shape[0]} rows x {listings.shape[1]} columns")
+    print("Preprocessing pipeline finished successfully!")
 
 if __name__ == "__main__":
     main()
