@@ -16,7 +16,7 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
     if drop_irrelevant:
         irrelevant_cols = [
             'host_id', 'last_scraped', 'source', 'host_name', 'host_about',
-            'name', 'summary', 'description', 'neighborhood_overview',
+            'name', 'summary', 'description', 'neighborhood_overview', 'neighbourhood_right',
             'picture_url', 'host_picture_url', 'listing_url', 'host_url',
             'calendar_updated', 'calendar_last_scraped', 'scrape_id',
             'license', 'smart_location', 'country', 'country_code', 'market',
