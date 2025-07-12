@@ -16,7 +16,7 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
     if drop_irrelevant:
         irrelevant_cols = [
             'host_id', 'last_scraped', 'source', 'host_name', 'host_about',
-            'name', 'summary', 'description', 'neighborhood_overview', 'neighbourhood_right',
+            'name', 'summary', 'neighborhood_overview', 'neighbourhood_right',
             'picture_url', 'host_picture_url', 'listing_url', 'host_url',
             'calendar_updated', 'calendar_last_scraped', 'scrape_id',
             'license', 'smart_location', 'country', 'country_code', 'market',
@@ -66,6 +66,28 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
                 f"Filled missing values in '{col}' with {'median' if df[col].dtype in ['float64', 'int64'] else 'mode'}")
 
     return df
+
+
+
+def process_text_features(listings):
+    """Metin ?zelliklerini i?le"""
+    print("Processing text features...")
+
+    # A??klama uzunlu?u
+    listings['description_length'] = listings['description'].str.len()
+    listings['description_word_count'] = listings['description'].str.split().str.len()
+
+    # Sentiment analizi i?in basit yakla??m
+    positive_words = ['amazing', 'beautiful', 'perfect', 'excellent', 'wonderful', 'great', 'love']
+    negative_words = ['bad', 'terrible', 'awful', 'horrible', 'poor', 'dirty']
+
+    listings['positive_words'] = listings['description'].str.lower().apply(
+        lambda x: sum(1 for word in positive_words if word in str(x))
+    )
+    listings['negative_words'] = listings['description'].str.lower().apply(
+        lambda x: sum(1 for word in negative_words if word in str(x))
+    )
+    return listings
 
 def convert_tf_columns(df, verbose=True):
     df = df.copy()
@@ -253,7 +275,7 @@ def drop_processed_columns(df, drop_cols=None, verbose=True):
     if drop_cols is None:
         drop_cols = [
             'host_since', 'first_review', 'last_review',
-            'amenities','room_type','property_type','host_response_time'
+            'amenities','room_type','property_type','host_response_time', 'description'
         ]
 
     existing_to_drop = [col for col in drop_cols if col in df.columns]
@@ -263,6 +285,29 @@ def drop_processed_columns(df, drop_cols=None, verbose=True):
         print(f"Dropped processed raw columns: {existing_to_drop}")
 
     return df
+
+def clean_price_data(listings, verbose=True):
+
+    print("Cleaning price data...")
+
+    # price
+    if listings['price'].dtype == 'object':
+        listings['price'] = listings['price'].str.replace('$', '').str.replace(',', '')
+        listings['price'] = pd.to_numeric(listings['price'], errors='coerce')
+
+    # price outlier cleanup
+    Q1 = listings['price'].quantile(0.25)
+    Q3 = listings['price'].quantile(0.75)
+    IQR = Q3 - Q1
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    listings = listings[(listings['price'] >= 10) & (listings['price'] <= upper_bound)]
+
+    print(f"Removed {len(listings[listings['price'] <= 10])} listings with price <= $10")
+    print(f"Price range: ${listings['price'].min():.2f} - ${listings['price'].max():.2f}")
+
+    return listings
 
 
 
