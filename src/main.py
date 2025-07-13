@@ -29,13 +29,13 @@ def main():
     listings = generate_time_features(listings)
     listings= process_text_features(listings)
     listings = encode_host_response_time(listings)
-    listings = group_amenities(listings)
-    listings = group_property_type(listings)
-    listings = group_room_type(listings)
+    listings = label_encode_dominant_amenity_group(listings)
+    listings = label_encode_property_type(listings)
+    listings = label_encode_room_type(listings)
     listings = clean_percentage_and_currency_columns(listings)
     listings = drop_processed_columns(listings)
     listings = listings[(listings['price'] > 0) & (listings['price'] <= 10000)]
-    listings= clean_price_data(listings)
+
 
     # 4. Save the final processed data
     processed_dir = os.path.join(BASE_DIR, "data", "processed")

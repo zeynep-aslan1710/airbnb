@@ -15,8 +15,8 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
 
     if drop_irrelevant:
         irrelevant_cols = [
-            'host_id', 'last_scraped', 'source', 'host_name', 'host_about',
-            'name', 'summary', 'neighborhood_overview', 'neighbourhood_right',
+            'host_id', 'last_scraped', 'source', 'host_name', 'host_about', 'host_response_rate', 'host_listings_count', 'availability_30',
+            'name', 'summary', 'neighborhood_overview', 'neighbourhood_right', 'availability_60', 'availability_90',
             'picture_url', 'host_picture_url', 'listing_url', 'host_url',
             'calendar_updated', 'calendar_last_scraped', 'scrape_id',
             'license', 'smart_location', 'country', 'country_code', 'market',
@@ -25,7 +25,8 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
             'minimum_minimum_nights', 'maximum_minimum_nights', 'minimum_maximum_nights','maximum_maximum_nights','minimum_nights_avg_ntm',
             'maximum_nights_avg_ntm', 'has_availability','number_of_reviews_ly',
             'availability_eoy',
-            'estimated_revenue_l365d'  # target leakage
+            'estimated_revenue_l365d', # target leakage
+            'calculated_host_listings_count_entire_homes', 'calculated_host_listings_count_private_rooms', 'calculated_host_listings_count_shared_rooms'
 
         ]
         existing_irrelevant = [col for col in irrelevant_cols if col in df.columns]
@@ -33,23 +34,7 @@ def clean_dataset(df, missing_threshold=0.3, drop_irrelevant=True, verbose=True)
         if verbose and existing_irrelevant:
             print(f"Dropped irrelevant columns: {existing_irrelevant}")
 
-    # 1. Drop completely empty columns
-    empty_cols = df.columns[df.isnull().mean() == 1.0].tolist()
-    df.drop(columns=empty_cols, inplace=True)
-    if verbose and empty_cols:
-        print(f"Dropped empty columns: {empty_cols}")
 
-    # 2. Drop columns with too many missing values
-    too_many_missing = df.columns[df.isnull().mean() > missing_threshold].tolist()
-    df.drop(columns=too_many_missing, inplace=True)
-    if verbose and too_many_missing:
-        print(f"Dropped columns with >{int(missing_threshold * 100)}% missing: {too_many_missing}")
-
-    # 3. Drop columns with a single unique value
-    constant_cols = [col for col in df.columns if df[col].nunique() <= 1]
-    df.drop(columns=constant_cols, inplace=True)
-    if verbose and constant_cols:
-        print(f"Dropped constant columns: {constant_cols}")
 
     # 4. Fill missing values
     for col in df.columns:
@@ -125,56 +110,132 @@ def generate_time_features(df, reference_date='2025-03-15', verbose=True):
 
     return df
 
-def group_amenities(df, amenities_col='amenities', verbose=True):
-    df = df.copy()
+from sklearn.preprocessing import LabelEncoder
+
+def label_encode_dominant_amenity_group(df, amenities_col='amenities', new_col='dominant_amenity_group',
+                                            verbose=True):
+        df = df.copy()
+
+        import ast
+
+        def safe_parse_amenities(x):
+            if isinstance(x, list):
+                return x
+            if isinstance(x, str):
+                try:
+                    parsed = ast.literal_eval(x)
+                    return parsed if isinstance(parsed, list) else []
+                except:
+                    return []
+            return []
+
+        df[amenities_col] = df[amenities_col].apply(safe_parse_amenities)
+
+        amenity_groups = {
+
+        'tech': [
+
+            'Wifi', 'TV', 'HDTV', 'Sound system', 'Bluetooth sound system',
+
+            'Smart lock', 'Ethernet connection', 'Streaming service', 'TV with'
+
+        ],
+
+        'luxury': [
+
+            'Hot tub', 'Private pool', 'Sauna', 'Gym', 'Indoor fireplace', 'Balcony',
+
+            'Private backyard', 'Private entrance', 'Luxury', 'Pool', 'View'
+
+        ],
+
+        'family_kid': [
+
+            'Crib', 'High chair', 'Children?s books', 'Baby monitor', 'Changing table',
+
+            'Pack ?n play', 'Booster seat', 'Children?s dinnerware', 'Babysitter recommendations'
+
+        ],
+
+        'cleaning': [
+
+            'Washer', 'Dryer', 'Dishwasher', 'Cleaning products', 'Vacuum', 'Laundry service',
+
+            'Laundromat nearby'
+
+        ],
+
+        'outdoor': [
+
+            'BBQ grill', 'Outdoor dining area', 'Outdoor kitchen', 'Garden view',
+
+            'Backyard', 'Patio or balcony', 'Shared backyard'
+
+        ],
+
+        'parking': [
+
+            'Free parking on premises', 'Free Street parking', 'Paid parking', 'Garage', 'Driveway',
+
+            'Valet parking'
+
+        ],
+
+        'safety': [
+
+            'Smoke alarm', 'Carbon monoxide alarm', 'Fire extinguisher', 'First aid kit',
+
+            'Exterior security cameras on property', 'Lock on bedroom door'
+
+        ],
+
+        'appliances': [
+
+            'Refrigerator', 'Microwave', 'Oven', 'Stove', 'Induction stove',
+
+            'Coffee maker', 'Freezer', 'Blender'
+
+        ],
+
+        'green_natural': [
+
+            'Organic', 'Bio', 'Natural', 'Eco', 'Biologico', 'Botanica', 'Made in Italy',
+
+            'Olive oil' ]
 
 
-    def safe_parse_amenities(x):
-        if isinstance(x, list):
-            return x
-        if isinstance(x, str):
-            try:
-                parsed = ast.literal_eval(x)
-                return parsed if isinstance(parsed, list) else []
-            except Exception:
-                return []
-        return []
 
-    df[amenities_col] = df[amenities_col].apply(safe_parse_amenities)
+        }
 
-    # Groups
-    groups = {
-        'basics': ['Kitchen', 'Essentials', 'Hot water', 'Heating', 'Air conditioning', 'Shampoo', 'Hangers',
-                   'Hair dryer', 'Iron'],
-        'technology': ['Wifi', 'TV', 'Ethernet connection', 'Sound system', 'Laptop-friendly workspace'],
-        'parking': ['Free parking on premises', 'Free street parking', 'Paid parking off premises'],
-        'pet_family': ['Pets allowed', 'Crib', 'High chair', 'Children books and toys'],
-        'cleaning': ['Washer', 'Dryer', 'Cleaning products', 'Dishwasher', 'Bathtub'],
-        'luxury_outdoor': ['Pool', 'Gym', 'Balcony', 'Backyard', 'Private backyard', 'BBQ grill',
-                           'Hot tub', 'Indoor fireplace'],
-        'view': ['Beachfront', 'Lake access', 'Waterfront', 'Mountain view',
-                 'City skyline view', 'Courtyard view', 'Garden view', 'River view',
-                 'Ski-in/Ski-out', 'Beach access']
-    }
+        def find_dominant_group(amenity_list):
+            scores = {group: sum(1 for a in amenity_list if a in keywords) for group, keywords in
+                      amenity_groups.items()}
+            max_group = max(scores, key=scores.get)
+            return max_group if scores[max_group] > 0 else 'none'
 
-    for group_name, keywords in groups.items():
-        col_name = f"amenity_{group_name}"
-        df[col_name] = df[amenities_col].apply(lambda x: int(any(k in x for k in keywords)))
+        df[new_col] = df[amenities_col].apply(find_dominant_group)
+
+        # Label encode dominant group
+        le = LabelEncoder()
+        df[new_col + '_encoded'] = le.fit_transform(df[new_col]).astype(int)
+
         if verbose:
-            print(f" Created column: {col_name}")
+            print(f"Label encoded dominant amenity group. Mapping:")
+            for group, code in zip(le.classes_, le.transform(le.classes_)):
+                print(f"  {group}: {code}")
 
-    return df
-
-
-
-
+        return df
 
 
 
-def group_property_type(df, col='property_type', verbose=True):
-    df = df.copy()
 
-    # Group definitions
+
+
+
+from sklearn.preprocessing import LabelEncoder
+
+def label_encode_property_type(df, col='property_type', verbose=True):
+    # ?nce gruplar? tan?mla
     groups = {
         'apartment_condo': [
             'Entire rental unit', 'Entire condo', 'Entire apartment', 'Entire serviced apartment',
@@ -192,22 +253,34 @@ def group_property_type(df, col='property_type', verbose=True):
         ]
     }
 
-    for group_name, keywords in groups.items():
-        col_name = f"property_{group_name}"
-        df[col_name] = df[col].apply(lambda x: int(x in keywords))
-        if verbose:
-            print(f"Created property group column: {col_name}")
+
+    def map_property_type(value):
+        for group, values in groups.items():
+            if value in values:
+                return group
+        return 'other'
 
 
-    known_values = sum([groups[group] for group in groups], [])
-    df['property_other'] = df[col].apply(lambda x: int(x not in known_values))
+    df['property_group'] = df[col].apply(map_property_type)
+
+    # label encode
+    le = LabelEncoder()
+    df['property_group_encoded'] = le.fit_transform(df['property_group']).astype(int)
+
+    if verbose:
+        print("Label encoding mapping:")
+        for group, label in zip(le.classes_, le.transform(le.classes_)):
+            print(f"  {group}: {label}")
 
     return df
 
 
-def group_room_type(df, col='room_type', verbose=True):
+from sklearn.preprocessing import LabelEncoder
+
+def label_encode_room_type(df, col='room_type', new_col='room_type_encoded', verbose=True):
     df = df.copy()
 
+    # Gruplar? tan?mla
     groups = {
         'entire': ['Entire home/apt', 'Entire rental unit', 'Entire condo'],
         'private': ['Private room', 'Private room in rental unit', 'Private room in house', 'Private room in condo'],
@@ -215,15 +288,23 @@ def group_room_type(df, col='room_type', verbose=True):
         'hotel': ['Hotel room']
     }
 
-    for group_name, keywords in groups.items():
-        col_name = f"room_{group_name}"
-        df[col_name] = df[col].apply(lambda x: int(x in keywords))
-        if verbose:
-            print(f"Created room type group column: {col_name}")
+    # Her sat?r i?in hangi gruba ait oldu?unu bul
+    def map_room_group(x):
+        for group, values in groups.items():
+            if x in values:
+                return group
+        return 'other'
 
+    df['room_group'] = df[col].apply(map_room_group)
 
-    known_values = sum(groups.values(), [])
-    df['room_other'] = df[col].apply(lambda x: int(x not in known_values))
+    # Label encoding
+    le = LabelEncoder()
+    df[new_col] = le.fit_transform(df['room_group'].fillna('other')).astype(int)
+
+    if verbose:
+        print(f"Label encoded '{col}' into '{new_col}' with mapping:")
+        for group, code in zip(le.classes_, le.transform(le.classes_)):
+            print(f"  {group}: {code}")
 
     return df
 
@@ -275,7 +356,9 @@ def drop_processed_columns(df, drop_cols=None, verbose=True):
     if drop_cols is None:
         drop_cols = [
             'host_since', 'first_review', 'last_review',
-            'amenities','room_type','property_type','host_response_time', 'description'
+            'amenities','room_type','property_type','host_response_time', 'description',
+            'neighbourhood_group_cleansed', 'neighbourhood_left', 'dominant_amenity_group', 'property_group',
+            'room_group'
         ]
 
     existing_to_drop = [col for col in drop_cols if col in df.columns]
@@ -286,28 +369,7 @@ def drop_processed_columns(df, drop_cols=None, verbose=True):
 
     return df
 
-def clean_price_data(listings, verbose=True):
 
-    print("Cleaning price data...")
-
-    # price
-    if listings['price'].dtype == 'object':
-        listings['price'] = listings['price'].str.replace('$', '').str.replace(',', '')
-        listings['price'] = pd.to_numeric(listings['price'], errors='coerce')
-
-    # price outlier cleanup
-    Q1 = listings['price'].quantile(0.25)
-    Q3 = listings['price'].quantile(0.75)
-    IQR = Q3 - Q1
-    lower_bound = Q1 - 1.5 * IQR
-    upper_bound = Q3 + 1.5 * IQR
-
-    listings = listings[(listings['price'] >= 10) & (listings['price'] <= upper_bound)]
-
-    print(f"Removed {len(listings[listings['price'] <= 10])} listings with price <= $10")
-    print(f"Price range: ${listings['price'].min():.2f} - ${listings['price'].max():.2f}")
-
-    return listings
 
 
 

@@ -6,6 +6,7 @@ import os
 
 from sklearn.metrics import mean_squared_error, r2_score
 
+
 def train_and_evaluate(model, X, y, name="model"):
     from sklearn.model_selection import train_test_split
 
@@ -18,3 +19,5 @@ def train_and_evaluate(model, X, y, name="model"):
     r2 = r2_score(y_val, y_pred)
 
     return mse, r2, y_val, y_pred
+
+
