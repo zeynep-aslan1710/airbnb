@@ -66,13 +66,33 @@ for name, model in models.items():
     print(f"→ Mean Squared Error (MSE): {mse:.2f}")
     print(f"→ R² Score: {r2:.4f}\n")
 
-    # Plot
-    plt.figure()
-    plt.scatter(y_true, y_pred, alpha=0.3)
-    plt.xlabel("True Price")
-    plt.ylabel("Predicted Price")
-    plt.title(f"{name} — True vs Predicted")
-    plt.savefig(os.path.join(plot_dir, f"{name}_results.png"))
+    df_prices = pd.DataFrame({
+        "True Price (€)": y_true,
+        "Predicted Price (€)": y_pred
+    }).round(2)
+
+    csv_path = os.path.join(plot_dir, f"{name}_true_vs_predicted_nolog.csv")
+    df_prices.to_csv(csv_path, index=False)
+
+
+
+
+    plt.figure(figsize=(6, 6))
+    plt.scatter(y_true, y_pred, alpha=0.4, s=20, c='royalblue', edgecolors='w', linewidths=0.5)
+    plt.plot([min(y_true), max(y_true)], [min(y_true), max(y_true)], 'r--', label='Ideal (y = x)')
+    plt.xlabel("True Price (€)")
+    plt.ylabel("Predicted Price (€)")
+    plt.title(f"{name} — True vs Predicted (No Log)")
+    plt.grid(True, linestyle='--', alpha=0.5)
+    plt.legend()
+
+    plt.text(0.05, 0.95, f"R²: {r2:.3f}\nMSE: {mse:.2f}",
+             transform=plt.gca().transAxes,
+             verticalalignment='top',
+             bbox=dict(boxstyle="round,pad=0.3", fc="lightgray", ec="gray", lw=1))
+
+    plt.tight_layout()
+    plt.savefig(os.path.join(plot_dir, f"{name}_results_nolog.png"))
     plt.close()
 
 
