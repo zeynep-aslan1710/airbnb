@@ -16,13 +16,15 @@ airbnb/
 │   └── csvs/                      # True vs Predicted values (logged and unlogged)
 ├── models/
 │   ├── train_model.py             # Universal train/eval pipeline
-│   ├── model definitions          # XGBoost, MLP, Linear, RandomForest
-│   └── main.py                    # Run and compare all models
+│   ├── models.py                  # XGBoost, MLP, Linear, RandomForest
+│   ├── main.py                    # Run and compare all models
+│   └── images.ipynb               # Models with Image data 
 ├── src/
 │   ├── data_cleaning.py           # Feature engineering & EDA helpers
 │   └── sentiment_analysis.py      # TextBlob, VADER, and BERT-based sentiment processing
 └── notebooks/
-    └── *.ipynb                    # Interactive EDA, visualizations
+    ├──data_spatial_visualization.ipynb  # Interactive EDA, visualizations
+    └──Visualization.ipynb
 ```
 
 ---
@@ -71,13 +73,12 @@ Three different sentiment strategies are implemented:
 
 * **TextBlob**: Basic polarity analysis.
 * **VADER**: Rule-based model optimized for social media text.
-* **BERT**: Deep contextual model using `transformers`.
 
 Sentiment results are aggregated by listing and saved to:
 
 * `avg_sentiment.csv`
 * `avg_sentiment_vader.csv`
-* `avg_sentiment_bert.csv` *(optional)*
+
 
 ---
 
