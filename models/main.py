@@ -2,9 +2,8 @@ import pandas as pd
 import os
 import matplotlib.pyplot as plt
 
-from models.linear_model import build_linear_model
-from models.mlp_model import build_mlp_model
-from models.xgboost_model import build_xgboost_model, build_random_forest_model
+
+from models.models import *
 from train_model import train_and_evaluate
 from sklearn.preprocessing import StandardScaler
 
