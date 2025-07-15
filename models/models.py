@@ -1,3 +1,4 @@
+import xgboost
 from xgboost import XGBRegressor
 
 def build_xgboost_model():
@@ -29,3 +30,5 @@ def build_linear_model():
     Returns an untrained Linear Regression model.
     """
     return LinearRegression()
+
+

@@ -3,7 +3,7 @@ import os
 import matplotlib.pyplot as plt
 
 
-from models.models import *
+from models import *
 from train_model import train_and_evaluate
 from sklearn.preprocessing import StandardScaler
 
@@ -81,7 +81,7 @@ for name, model in models.items():
     plt.plot([min(y_true), max(y_true)], [min(y_true), max(y_true)], 'r--', label='Ideal (y = x)')
     plt.xlabel("True Price (€)")
     plt.ylabel("Predicted Price (€)")
-    plt.title(f"{name} — True vs Predicted (No Log)")
+    plt.title(f"{name} — True vs Predicted (Log)")
     plt.grid(True, linestyle='--', alpha=0.5)
     plt.legend()
 
@@ -93,5 +93,3 @@ for name, model in models.items():
     plt.tight_layout()
     plt.savefig(os.path.join(plot_dir, f"{name}_results_nolog.png"))
     plt.close()
-
-

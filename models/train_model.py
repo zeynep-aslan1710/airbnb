@@ -19,5 +19,3 @@ def train_and_evaluate(model, X, y, name="model"):
     r2 = r2_score(y_val, y_pred)
 
     return mse, r2, y_val, y_pred
-
-

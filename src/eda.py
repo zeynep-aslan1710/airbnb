@@ -235,7 +235,7 @@ def label_encode_dominant_amenity_group(df, amenities_col='amenities', new_col='
 from sklearn.preprocessing import LabelEncoder
 
 def label_encode_property_type(df, col='property_type', verbose=True):
-    # ?nce gruplar? tan?mla
+
     groups = {
         'apartment_condo': [
             'Entire rental unit', 'Entire condo', 'Entire apartment', 'Entire serviced apartment',
@@ -280,7 +280,6 @@ from sklearn.preprocessing import LabelEncoder
 def label_encode_room_type(df, col='room_type', new_col='room_type_encoded', verbose=True):
     df = df.copy()
 
-    # Gruplar? tan?mla
     groups = {
         'entire': ['Entire home/apt', 'Entire rental unit', 'Entire condo'],
         'private': ['Private room', 'Private room in rental unit', 'Private room in house', 'Private room in condo'],
@@ -288,7 +287,6 @@ def label_encode_room_type(df, col='room_type', new_col='room_type_encoded', ver
         'hotel': ['Hotel room']
     }
 
-    # Her sat?r i?in hangi gruba ait oldu?unu bul
     def map_room_group(x):
         for group, values in groups.items():
             if x in values:
