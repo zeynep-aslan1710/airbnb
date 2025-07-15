@@ -1,93 +1,153 @@
-# Airbnb
+# 🏡 Airbnb Price Prediction with Multimodal Machine Learning
 
+This project predicts Airbnb listing prices by combining tabular, textual, spatial, and visual data. It includes extensive preprocessing, sentiment analysis, and modeling using baseline and multimodal models.
 
+---
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 📁 Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.gwdg.de/iremberna.gueven/airbnb.git
-git branch -M main
-git push -uf origin main
+airbnb/
+├── data/
+│   ├── raw/                       # Original data: listings.csv, reviews.csv, geojson
+│   └── processed/                 # Cleaned datasets: listings_processed.csv, avg_sentiment.csv, etc.
+├── outputs/
+│   ├── plots/                     # Model results and evaluation plots
+│   └── csvs/                      # True vs Predicted values (logged and unlogged)
+├── models/
+│   ├── train_model.py             # Universal train/eval pipeline
+│   ├── model definitions          # XGBoost, MLP, Linear, RandomForest
+│   └── main.py                    # Run and compare all models
+├── src/
+│   ├── data_cleaning.py           # Feature engineering & EDA helpers
+│   └── sentiment_analysis.py      # TextBlob, VADER, and BERT-based sentiment processing
+└── notebooks/
+    └── *.ipynb                    # Interactive EDA, visualizations
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://gitlab.gwdg.de/iremberna.gueven/airbnb/-/settings/integrations)
+## 🔧 Installation
 
-## Collaborate with your team
+```bash
+git clone https://github.com/your-username/airbnb-price-prediction.git
+cd airbnb-price-prediction
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+---
 
-## Test and Deploy
+## 📊 Data Sources
 
-Use the built-in continuous integration in GitLab.
+* `listings.csv`: Base dataset with metadata of each listing.
+* `reviews.csv`: Contains customer reviews used for sentiment features.
+* `neighbourhoods.geojson`: Geospatial boundaries of listing areas.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+---
 
-***
+## 🧼 Data Preprocessing
 
-# Editing this README
+* Missing values are filled using median/mode strategies.
+* Redundant columns are dropped.
+* Features are engineered from:
+  * `description` length, word count, sentiment words.
+  * `amenities` categorized into dominant groups.
+  * Temporal features: host/review days since.
+  * Sentiment scores from review texts.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Run the main cleaning script:
 
-## Suggestions for a good README
+```bash
+python src/main.py
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+---
 
-## Name
-Choose a self-explaining name for your project.
+## 💬 Sentiment Analysis
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Three different sentiment strategies are implemented:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+* **TextBlob**: Basic polarity analysis.
+* **VADER**: Rule-based model optimized for social media text.
+* **BERT**: Deep contextual model using `transformers`.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Sentiment results are aggregated by listing and saved to:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+* `avg_sentiment.csv`
+* `avg_sentiment_vader.csv`
+* `avg_sentiment_bert.csv` *(optional)*
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 🤖 Modeling Overview
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Baseline Models:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+* `Linear Regression`
+* `Random Forest`
+* `Multilayer Perceptron (MLP)`
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Multimodal Extensions:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+* **XGBoost + Text** (avg sentiment)
+* **Neural Networks + Images**
+* **Spatial Visualizations** with `GeoJSON`
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+📈 Evaluation Metrics:
 
-## License
-For open source projects, say how it is licensed.
+* R² Score
+* Mean Squared Error (MSE)
+* Root Mean Squared Error (RMSE)
+* True vs Predicted plots
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Run all models:
+
+```bash
+python models/main.py
+```
+
+Results are saved in the `outputs/` directory.
+
+---
+
+## 📒 Notebooks
+
+Exploratory analysis, visualizations, and debugging are presented in the `notebooks/` directory. These include:
+
+* Feature distributions
+* Price vs sentiment plots
+* Loss curves for each model
+
+---
+
+## 🧪 Example Output
+
+* `xgboost_results_log.png`: XGBoost performance with log-transformed price.
+* `mlp_results_nolog.png`: MLP predictions (unlogged).
+* `true_vs_predicted_log.csv`: Evaluation data for visual comparison.
+
+---
+
+## 📌 Notes
+
+* Log transformation is applied to `price` for stable regression.
+* Feature scaling is performed only on numeric columns.
+* Boolean (`t/f`) and categorical columns are label-encoded or one-hot encoded depending on context.
+* Geospatial features are used for clustering and visualization only.
+
+---
+
+## 📬 Author
+
+**İrem Berna Güven**  
+**Fatma Müge Tekin**
+**Zeynep Aslan**
+For questions or suggestions, feel free to open an issue or reach out via GitHub.
+
+---
+
+## 📄 License
+
+This project is for educational use only.
